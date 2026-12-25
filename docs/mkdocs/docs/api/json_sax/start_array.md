@@ -9,7 +9,7 @@ The beginning of an array was read.
 ## Parameters
 
 `elements` (in)
-:   number of object elements or `#!cpp -1` if unknown
+:   number of array elements, or `#!cpp std::numeric_limits<std::size_t>::max()` if unknown
 
 ## Return value
 
@@ -34,6 +34,12 @@ Binary formats may report the number of elements.
     ```json
     --8<-- "examples/sax_parse.output"
     ```
+
+## See also
+
+- [`end_array`](end_array.md) - the end of an array was read
+- [`sax_parse`](../basic_json/sax_parse.md) - SAX parser
+- [SAX Interface](../../features/parsing/sax_interface.md) - guide to event-based parsing
 
 ## Version history
 

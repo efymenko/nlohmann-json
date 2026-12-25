@@ -17,7 +17,7 @@ The header file is automatically amalgamated on demand.
     (see `tools/serve_header/requirements.txt`)
 
 2. To serve the header over HTTPS (which is required by Compiler Explorer at this time), a certificate is needed.
-   The recommended method for creating a locally-trusted certificate is to use [`mkcert`](https://github.com/FiloSottile/mkcert).
+   The recommended method for creating a locally trusted certificate is to use [`mkcert`](https://github.com/FiloSottile/mkcert).
    - Install the `mkcert` certificate authority into your trust store(s):
      ```
      $ mkcert -install
@@ -59,6 +59,10 @@ int main() {
 
 `serve_header.py` will try to read a configuration file `serve_header.yml` in the top level or project root directory, and will fall back on built-in defaults if the file cannot be read.
 An annotated example configuration can be found in `tools/serve_header/serve_header.yml.example`.
+
+By default, the server listens on `localhost` only, and only web pages from Compiler Explorer (`https://godbolt.org` and `https://compiler-explorer.com`) may read the header.
+Set `bind` to serve other machines as well; anyone who can reach the server can then trigger `make` runs in your working trees.
+Set `cors_origins` to allow other web pages.
 
 ## Serving `json.hpp` from multiple project directory instances or working trees
 

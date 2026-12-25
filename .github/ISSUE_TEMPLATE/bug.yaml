@@ -14,6 +14,8 @@ body:
         Note that this form is for bug reports only. Please
         [open a discussion](https://github.com/nlohmann/json/discussions/new)
         for questions, feature requests, or support requests.
+        **Please check the [FAQ](https://json.nlohmann.me/home/faq/) before
+        reporting an issue.** Common questions are answered there.        
   - type: textarea
     id: summary
     attributes:
@@ -50,7 +52,7 @@ body:
         If possible, provide a small and self-contained example that triggers
         the bug. Please understand that we cannot analyze and debug large code
         bases. Please do not paste screenshots here.
-      render: Shell
+      render: cpp
   - type: textarea
     id: output
     attributes:
@@ -77,7 +79,7 @@ body:
       description: >
         Which version of the library did you use? If it is a released version,
         please enter the version number (e.g., 3.12.0). Otherwise, please enter
-        the commit hash. If you got the library from another source as the
+        the commit hash. If you got the library from another source than the
         GitHub repository (e.g., via a package manager), please also state
         this.
     validations:

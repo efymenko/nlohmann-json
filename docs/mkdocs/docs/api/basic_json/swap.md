@@ -2,10 +2,24 @@
 
 ```cpp
 // (1)
-void swap(reference other) noexcept;
+void swap(reference other) noexcept (
+    std::is_nothrow_move_constructible<value_t>::value &&
+    std::is_nothrow_move_assignable<value_t>::value &&
+    std::is_nothrow_move_constructible<json_value>::value &&
+    std::is_nothrow_move_assignable<json_value>::value &&
+    std::is_nothrow_move_constructible<json_base_class_t>::value &&
+    std::is_nothrow_move_assignable<json_base_class_t>::value
+);
 
 // (2)
-void swap(reference left, reference right) noexcept;
+friend void swap(reference left, reference right) noexcept (
+    std::is_nothrow_move_constructible<value_t>::value &&
+    std::is_nothrow_move_assignable<value_t>::value &&
+    std::is_nothrow_move_constructible<json_value>::value &&
+    std::is_nothrow_move_assignable<json_value>::value &&
+    std::is_nothrow_move_constructible<json_base_class_t>::value &&
+    std::is_nothrow_move_assignable<json_base_class_t>::value
+);
 
 // (3)
 void swap(array_t& other);
@@ -24,10 +38,18 @@ void swap(typename binary_t::container_type& other);
 ```
 
 1. Exchanges the contents of the JSON value with those of `other`. Does not invoke any move, copy, or swap operations on
-   individual elements. All iterators and references remain valid. The past-the-end iterator is invalidated. 
+   individual elements. All iterators and references remain valid. The past-the-end iterator is invalidated. If macro
+   [`JSON_DIAGNOSTIC_POSITIONS`](../macros/json_diagnostic_positions.md) is defined to `#!cpp 1`, the
+   [`start_pos()`](start_pos.md)/[`end_pos()`](end_pos.md) diagnostic positions are exchanged along with the value.
+   The [`json_base_class_t`](json_base_class_t.md) subobject is exchanged along with the value as well, the same way it
+   is copied or moved by the copy/move constructors and assignment operators.
 2. Exchanges the contents of the JSON value from `left` with those of `right`. Does not invoke any move, copy, or swap
    operations on individual elements. All iterators and references remain valid. The past-the-end iterator is
-   invalidated. Implemented as a friend function callable via ADL.
+   invalidated. Implemented as a friend function callable via ADL. If macro
+   [`JSON_DIAGNOSTIC_POSITIONS`](../macros/json_diagnostic_positions.md) is defined to `#!cpp 1`, the
+   [`start_pos()`](start_pos.md)/[`end_pos()`](end_pos.md) diagnostic positions are exchanged along with the value.
+   The [`json_base_class_t`](json_base_class_t.md) subobject is exchanged along with the value as well, the same way it
+   is copied or moved by the copy/move constructors and assignment operators.
 3. Exchanges the contents of a JSON array with those of `other`. Does not invoke any move, copy, or swap operations on
    individual elements. All iterators and references remain valid. The past-the-end iterator is invalidated. 
 4. Exchanges the contents of a JSON object with those of `other`. Does not invoke any move, copy, or swap operations on
@@ -51,20 +73,34 @@ void swap(typename binary_t::container_type& other);
 `right` (in, out)
 :   value to exchange the contents with
 
+## Exception safety
+
+1. No-throw guarantee if the `noexcept` condition above holds: it holds unless moving the
+   [`json_base_class_t`](json_base_class_t.md) can throw (moving the type tag and the stored value never throws).
+   With the default base class, this function never throws exceptions.
+2. No-throw guarantee if the `noexcept` condition above holds: it holds unless moving the
+   [`json_base_class_t`](json_base_class_t.md) can throw (moving the type tag and the stored value never throws).
+   With the default base class, this function never throws exceptions.
+3. Strong guarantee: if an exception is thrown, there are no changes to any JSON value.
+4. Strong guarantee: if an exception is thrown, there are no changes to any JSON value.
+5. Strong guarantee: if an exception is thrown, there are no changes to any JSON value.
+6. Strong guarantee: if an exception is thrown, there are no changes to any JSON value.
+7. Strong guarantee: if an exception is thrown, there are no changes to any JSON value.
+
 ## Exceptions
 
-1. No-throw guarantee: this function never throws exceptions.
-2. No-throw guarantee: this function never throws exceptions.
+1. Throws only what moving the [`json_base_class_t`](json_base_class_t.md) throws; nothing with the default base class.
+2. Throws only what moving the [`json_base_class_t`](json_base_class_t.md) throws; nothing with the default base class.
 3. Throws [`type_error.310`](../../home/exceptions.md#jsonexceptiontype_error310) if called on JSON values other than
-   arrays; example: `"cannot use swap() with boolean"`
+   arrays; example: `"cannot use swap(array_t&) with boolean"`
 4. Throws [`type_error.310`](../../home/exceptions.md#jsonexceptiontype_error310) if called on JSON values other than
-   objects; example: `"cannot use swap() with boolean"`
+   objects; example: `"cannot use swap(object_t&) with boolean"`
 5. Throws [`type_error.310`](../../home/exceptions.md#jsonexceptiontype_error310) if called on JSON values other than
-   strings; example: `"cannot use swap() with boolean"`
+   strings; example: `"cannot use swap(string_t&) with boolean"`
 6. Throws [`type_error.310`](../../home/exceptions.md#jsonexceptiontype_error310) if called on JSON values other than
-   binaries; example: `"cannot use swap() with boolean"`
+   binaries; example: `"cannot use swap(binary_t&) with boolean"`
 7. Throws [`type_error.310`](../../home/exceptions.md#jsonexceptiontype_error310) if called on JSON values other than
-   binaries; example: `"cannot use swap() with boolean"`
+   binaries; example: `"cannot use swap(binary_t::container_type&) with boolean"`
 
 ## Complexity
 
@@ -72,7 +108,7 @@ Constant.
 
 ## Examples
 
-??? example "Example: Swap JSON value (1, 2)"
+??? example "Example: (1, 2) swap JSON values"
 
     The example below shows how JSON values can be swapped with `swap()`.
     
@@ -86,7 +122,7 @@ Constant.
     --8<-- "examples/swap__reference.output"
     ```
 
-??? example "Example: Swap array (3)"
+??? example "Example: (3) swap array"
 
     The example below shows how arrays can be swapped with `swap()`.
     
@@ -100,7 +136,7 @@ Constant.
     --8<-- "examples/swap__array_t.output"
     ```
 
-??? example "Example: Swap object (4)"
+??? example "Example: (4) swap object"
 
     The example below shows how objects can be swapped with `swap()`.
     
@@ -114,7 +150,7 @@ Constant.
     --8<-- "examples/swap__object_t.output"
     ```
 
-??? example "Example: Swap string (5)"
+??? example "Example: (5) swap string"
 
     The example below shows how strings can be swapped with `swap()`.
     
@@ -128,7 +164,7 @@ Constant.
     --8<-- "examples/swap__string_t.output"
     ```
 
-??? example "Example: Swap string (6)"
+??? example "Example: (6) swap binary"
 
     The example below shows how binary values can be swapped with `swap()`.
     
@@ -144,14 +180,16 @@ Constant.
 
 ## See also
 
-- [std::swap<basic_json\>](std_swap.md)
+- [`std::swap<basic_json\>`](std_swap.md) - specialization of `std::swap` for JSON values
+- [`operator=`](operator=.md) - copy assignment
+- [`basic_json`](basic_json.md) - create a JSON value
 
 ## Version history
 
-1. Since version 1.0.0.
-2. Since version 1.0.0.
-3. Since version 1.0.0.
-4. Since version 1.0.0.
-5. Since version 1.0.0.
-6. Since version 3.8.0.
-7. Since version 3.8.0.
+1. Added in version 1.0.0. Exchanges the `json_base_class_t` subobject along with the value since version 3.13.0.
+2. Added in version 1.0.0. Exchanges the `json_base_class_t` subobject along with the value since version 3.13.0.
+3. Added in version 1.0.0.
+4. Added in version 1.0.0.
+5. Added in version 1.0.0.
+6. Added in version 3.8.0.
+7. Added in version 3.8.0.

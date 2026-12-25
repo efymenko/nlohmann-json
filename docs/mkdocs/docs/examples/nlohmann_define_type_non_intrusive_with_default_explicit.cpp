@@ -1,7 +1,7 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 
-using json = nlohmann::json;
+using nlohmann::json;
 using namespace nlohmann::literals;
 
 namespace ns
@@ -42,14 +42,14 @@ int main()
 
     // serialization: person -> json
     json j = p;
-    std::cout << "serialization: " << j << std::endl;
+    std::cout << "serialization: " << j << '\n';
 
     // deserialization: json -> person
     json j2 = R"({"address": "742 Evergreen Terrace", "age": 40, "name": "Homer Simpson"})"_json;
-    auto p2 = j2.template get<ns::person>();
+    auto p2 = j2.get<ns::person>();
 
     // incomplete deserialization:
     json j3 = R"({"address": "742 Evergreen Terrace", "name": "Maggie Simpson"})"_json;
-    auto p3 = j3.template get<ns::person>();
-    std::cout << "roundtrip: " << json(p3) << std::endl;
+    auto p3 = j3.get<ns::person>();
+    std::cout << "roundtrip: " << json(p3) << '\n';
 }

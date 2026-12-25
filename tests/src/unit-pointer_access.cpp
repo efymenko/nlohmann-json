@@ -3,7 +3,7 @@
 // |  |  |__   |  |  | | | |  version 3.12.0
 // |_____|_____|_____|_|___|  https://github.com/nlohmann/json
 //
-// SPDX-FileCopyrightText: 2013 - 2025 Niels Lohmann <https://nlohmann.me>
+// SPDX-FileCopyrightText: 2013-2026 Niels Lohmann <https://nlohmann.me>
 // SPDX-License-Identifier: MIT
 
 #include "doctest_compatibility.h"
@@ -19,7 +19,7 @@ TEST_CASE("pointer access")
         json value = {{"one", 1}, {"two", 2}};
 
         // check if pointers are returned correctly
-        test_type* p1 = value.get_ptr<test_type*>();
+        const test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
         CHECK(*p1 == value.get<test_type>());
 
@@ -77,8 +77,10 @@ TEST_CASE("pointer access")
         json value = {1, 2, 3, 4};
 
         // check if pointers are returned correctly
-        test_type* p1 = value.get_ptr<test_type*>();
+        const test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // false positive: p1 is non-null, as value has type test_type
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -108,6 +110,8 @@ TEST_CASE("pointer access")
         // check if pointers are returned correctly
         test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // false positive: p1 is non-null, as value has type test_type
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -135,8 +139,9 @@ TEST_CASE("pointer access")
         json value = "hello";
 
         // check if pointers are returned correctly
-        test_type* p1 = value.get_ptr<test_type*>();
+        const test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -166,6 +171,7 @@ TEST_CASE("pointer access")
         // check if pointers are returned correctly
         test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -193,8 +199,9 @@ TEST_CASE("pointer access")
         json value = false;
 
         // check if pointers are returned correctly
-        test_type* p1 = value.get_ptr<test_type*>();
+        const test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -228,6 +235,7 @@ TEST_CASE("pointer access")
 
         const test_type* p2 = value.get_ptr<const test_type*>();
         CHECK(p2 == value.get_ptr<const test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p2 == value.get<test_type>());
 
         const test_type* const p3 = value.get_ptr<const test_type* const>();
@@ -251,8 +259,9 @@ TEST_CASE("pointer access")
         json value = 23;
 
         // check if pointers are returned correctly
-        test_type* p1 = value.get_ptr<test_type*>();
+        const test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -282,6 +291,7 @@ TEST_CASE("pointer access")
         // check if pointers are returned correctly
         test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -309,8 +319,9 @@ TEST_CASE("pointer access")
         json value = 23u;
 
         // check if pointers are returned correctly
-        test_type* p1 = value.get_ptr<test_type*>();
+        const test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -340,6 +351,7 @@ TEST_CASE("pointer access")
         // check if pointers are returned correctly
         test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == value.get<test_type>());
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -367,8 +379,9 @@ TEST_CASE("pointer access")
         json value = 42.23;
 
         // check if pointers are returned correctly
-        test_type* p1 = value.get_ptr<test_type*>();
+        const test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == Approx(value.get<test_type>()));
 
         const test_type* p2 = value.get_ptr<const test_type*>();
@@ -398,6 +411,7 @@ TEST_CASE("pointer access")
         // check if pointers are returned correctly
         test_type* p1 = value.get_ptr<test_type*>();
         CHECK(p1 == value.get_ptr<test_type*>());
+        // @infer-ignore NULLPTR_DEREFERENCE
         CHECK(*p1 == Approx(value.get<test_type>()));
 
         const test_type* p2 = value.get_ptr<const test_type*>();
